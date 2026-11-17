@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1
+- security: fix prototype pollution (GHSA-jcmq-gm6w-m388). keypaths containing `__proto__`, `constructor` or `prototype` keys now throw for all methods (get, set, del, has, in, expand, immutable-set, immutable-del)
+- security: set and del no longer traverse inherited properties (eg. `set({}, 'hasOwnProperty.foo', val)` now throws)
+
 ## 3.1.0
 - feature: added immutable-set
 - feature: should immutable-del
