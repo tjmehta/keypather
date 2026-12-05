@@ -1,8 +1,8 @@
 /* eslint-env jest */
-var expand = require('../../expand')
+const expand = require('../../expand')
 
 describe('expand', function () {
-  var obj
+  let obj
   describe('expand(obj)', function () {
     describe('simple', function () {
       beforeEach(function () {
@@ -38,7 +38,7 @@ describe('expand', function () {
           'foo.qux': 10,
           'bar[0]': 1,
           'bar[1].yolo[0]': 1,
-          'yolo': {}
+          yolo: {}
         }
       })
 
@@ -53,7 +53,7 @@ describe('expand', function () {
               yolo: [1]
             }
           ],
-          'yolo': {}
+          yolo: {}
         })
       })
     })
@@ -104,7 +104,7 @@ describe('expand', function () {
     describe('delimeter', function () {
       beforeEach(function () {
         obj = {
-          'foo_qux': 'hello'
+          foo_qux: 'hello'
         }
       })
 

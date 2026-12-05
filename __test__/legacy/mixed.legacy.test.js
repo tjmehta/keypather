@@ -1,8 +1,8 @@
 /* eslint-env jest */
-var get = require('../../get')
+const get = require('../../get')
 
 describe('mixed', function () {
-  var obj
+  let obj
   describe("get(obj, 'foo['bar'].baz')", function () {
     beforeEach(function () {
       obj = {
@@ -96,10 +96,10 @@ describe('mixed', function () {
       obj = {
         NetworkSettings: {
           Ports: {
-            '15000/tcp': [ {
+            '15000/tcp': [{
               HostIp: '0.0.0.0',
               HostPort: '49166'
-            } ]
+            }]
           }
         }
       }
