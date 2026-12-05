@@ -178,19 +178,50 @@ describe('prototype pollution', function () {
   })
 
   describe('get, has and in', function () {
+    // read operations treat prototype keys as missing instead of throwing
     var keypaths = [
       '__proto__',
       'constructor',
       'constructor.constructor',
+      'constructor.prototype',
       '["__proto__"]',
-      'foo.prototype'
+      '["constructor"]["constructor"]',
+      'foo.prototype',
+      'foo.__proto__.hasOwnProperty',
+      'toString.constructor'
     ]
     keypaths.forEach(function (keypath) {
-      test('should error: get, has and in ' + keypath, function () {
-        expect(function () { get({ foo: {} }, keypath) }).toThrow(unsafeKeyRE)
-        expect(function () { has({ foo: {} }, keypath) }).toThrow(unsafeKeyRE)
-        expect(function () { keypathIn({ foo: {} }, keypath) }).toThrow(unsafeKeyRE)
+      test('should treat as missing: get, has and in ' + keypath, function () {
+        expect(get({ foo: {} }, keypath)).toBeUndefined()
+        expect(has({ foo: {} }, keypath)).toBe(false)
+        expect(keypathIn({ foo: {} }, keypath)).toBe(false)
       })
+    })
+
+    test('should treat own keys with these names as missing too', function () {
+      var obj = JSON.parse('{ "__proto__": { "a": 1 }, "constructor": { "name": "x" } }')
+      expect(get(obj, '__proto__.a')).toBeUndefined()
+      expect(get(obj, 'constructor.name')).toBeUndefined()
+      expect(has(obj, 'constructor')).toBe(false)
+      expect(keypathIn(obj, 'constructor')).toBe(false)
+      function Klass () {}
+      expect(get(Klass, 'prototype')).toBeUndefined()
+    })
+
+    test('should behave like a missing key with force: false', function () {
+      expect(function () {
+        get({}, 'constructor.name', { force: false })
+      }).toThrow(/Cannot read property 'name' of undefined/)
+      expect(function () {
+        get({}, 'missing.name', { force: false })
+      }).toThrow(/Cannot read property 'name' of undefined/)
+    })
+
+    test('should still read other inherited properties', function () {
+      expect(get(Object.create({ a: { b: 1 } }), 'a.b')).toBe(1)
+      expect(keypathIn({}, 'toString')).toBe(true)
+      expect(has({}, 'toString')).toBe(false)
+      expect(get({ foo: { bar: 1 } }, 'foo.bar')).toBe(1)
     })
   })
 })
