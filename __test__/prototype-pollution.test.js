@@ -217,6 +217,42 @@ describe('prototype pollution', function () {
       }).toThrow(/Cannot read property 'name' of undefined/)
     })
 
+    describe('with a null or undefined parent', function () {
+      // the blocked key must behave exactly like an ordinary missing key
+      var shapes = [
+        { ctx: undefined, keypath: 'KEY' },
+        { ctx: {}, keypath: 'nope.KEY' },
+        { ctx: { a: null }, keypath: 'a.KEY' },
+        { ctx: {}, keypath: '["nope"]["KEY"]' }
+      ]
+      var ops = { get: get, has: has, in: keypathIn }
+      function run (fn) {
+        try {
+          return { result: fn() }
+        } catch (err) {
+          return { errorClass: err.constructor, message: err.message }
+        }
+      }
+      ;['__proto__', 'constructor', 'prototype'].forEach(function (key) {
+        shapes.forEach(function (shape) {
+          var keypath = shape.keypath.replace('KEY', key)
+          var ordinaryKeypath = shape.keypath.replace('KEY', 'zzz')
+          Object.keys(ops).forEach(function (name) {
+            var op = ops[name];
+            [true, false].forEach(function (force) {
+              test(name + '(' + JSON.stringify(shape.ctx) + ', ' + keypath + ') force: ' + force + ' should match an ordinary missing key', function () {
+                var blocked = run(function () { return op(shape.ctx, keypath, { force: force }) })
+                var ordinary = run(function () { return op(shape.ctx, ordinaryKeypath, { force: force }) })
+                if (ordinary.message) ordinary.message = ordinary.message.split('zzz').join(key)
+                if (!force) expect(blocked.errorClass).toBeDefined()
+                expect(blocked).toEqual(ordinary)
+              })
+            })
+          })
+        })
+      })
+    })
+
     test('should still read other inherited properties', function () {
       expect(get(Object.create({ a: { b: 1 } }), 'a.b')).toBe(1)
       expect(keypathIn({}, 'toString')).toBe(true)
