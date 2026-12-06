@@ -40,7 +40,6 @@
   },
   "homepage": "https://github.com/tjmehta/keypather#readme",
   "dependencies": {
-    "101": "^1.6.2",
     "debug": "^3.1.0",
     "escape-string-regexp": "^1.0.5",
     "shallow-clone": "^3.0.0",
