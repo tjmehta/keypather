@@ -1,8 +1,8 @@
 /* eslint-env jest */
-var del = require('../del')
+const del = require('../del')
 
 function testFunction (fn, args, expectedVal, only) {
-  var testFn = only ? test.only : test
+  const testFn = only ? test.only : test
   if (expectedVal instanceof Error || expectedVal instanceof RegExp) {
     testFn('should error: ' + fn.name + '("' + args[1] + '")', function () {
       expect(function () {
@@ -20,7 +20,7 @@ testFunction.only = function (fn, args, expectedVal) {
   testFunction(fn, args, expectedVal, true)
 }
 
-var val = {}
+const val = {}
 
 describe('del', function () {
   describe('path exists', function () {
@@ -74,7 +74,7 @@ describe('del', function () {
     })
   })
 
-  var hasUndeletableProp = {}
+  const hasUndeletableProp = {}
   Object.defineProperty(hasUndeletableProp, 'qux', {
     writable: false,
     value: val

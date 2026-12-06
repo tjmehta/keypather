@@ -36,7 +36,7 @@ module.exports = function flatten (obj, opts) {
 
     // create keypath
     var keypath = exists(opts.parentKeypath)
-      ? [ opts.parentKeypath, key ].join(isBracketKey ? '' : opts.delimeter)
+      ? [opts.parentKeypath, key].join(isBracketKey ? '' : opts.delimeter)
       : key
 
     // check if value is flattenable

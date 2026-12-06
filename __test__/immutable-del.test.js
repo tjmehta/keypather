@@ -1,11 +1,11 @@
 /* eslint-env jest */
-var deepEqual = require('fast-deep-equal')
+const deepEqual = require('fast-deep-equal')
 
-var immutableDel = require('../immutable-del')
-var del = require('../del')
+const immutableDel = require('../immutable-del')
+const del = require('../del')
 
 function testFunction (fn, args, expectedResult, only) {
-  var testFn = only ? test.only : test
+  const testFn = only ? test.only : test
   if (expectedResult instanceof Error || expectedResult instanceof RegExp) {
     testFn('should error: ' + fn.name + '("' + args[1] + '")', function () {
       expect(function () {
@@ -14,9 +14,9 @@ function testFunction (fn, args, expectedResult, only) {
     })
   } else {
     testFn('should ' + fn.name + '("' + args[1] + '")', function () {
-      var result = fn.apply(null, args)
-      var obj = args[0]
-      var objUnchanged = deepEqual(result, obj)
+      const result = fn.apply(null, args)
+      const obj = args[0]
+      const objUnchanged = deepEqual(result, obj)
       if (!objUnchanged) del.apply(null, args)
       expect(result).toEqual(expectedResult)
       if (objUnchanged) expect(result).toBe(args[0])
@@ -29,27 +29,27 @@ testFunction.only = function (fn, args, expectedVal) {
   testFunction(fn, args, expectedVal, true)
 }
 
-var val = {}
-var hasUndeletableProp = {}
+const val = {}
+const hasUndeletableProp = {}
 Object.defineProperty(hasUndeletableProp, 'qux', {
   enumerable: true,
   writable: false,
   value: val
 })
-var hasUnclonableProp
+let hasUnclonableProp
 (function () {
   hasUnclonableProp = arguments
 })(1, 2, 3)
 
-var hasToJSON = {
+const hasToJSON = {
   foo: 10,
   toJSON: function () {
     return { foo: 10, bar: 10 }
   }
 }
 function shallowClone (obj) {
-  var out = require('shallow-clone')(obj)
-  for (var k in obj) {
+  const out = require('shallow-clone')(obj)
+  for (const k in obj) {
     Object.defineProperty(out, k, Object.getOwnPropertyDescriptor(obj, k))
   }
   return out
@@ -66,7 +66,7 @@ describe('immutableDel', function () {
       testFunction(immutableDel, [{ foo: { bar: val } }, 'foo.bar'], { foo: {} })
       testFunction(immutableDel, [{ foo: { bar: { qux: val } } }, 'foo.bar.qux'], { foo: { bar: {} } })
       testFunction(immutableDel, [{ foo: { baz: hasUndeletableProp } }, 'foo.baz.qux'], { foo: { baz: {} } })
-      testFunction(immutableDel, [{ foo: { baz: hasUndeletableProp } }, 'foo.baz.qux', { shallowClone: shallowClone }], { foo: { baz: hasUndeletableProp } })
+      testFunction(immutableDel, [{ foo: { baz: hasUndeletableProp } }, 'foo.baz.qux', { shallowClone }], { foo: { baz: hasUndeletableProp } })
       testFunction(immutableDel, [{ foo: { baz: hasUnclonableProp } }, 'foo.baz.qux'], /Shallow clone returned original.*opts.shallow/)
       testFunction(immutableDel, [{ foo: { baz: hasUndeletableProp } }, 'foo.baz.qux', { shallowClone: shallowCloneFail }], /Shallow clone returned original/)
     })

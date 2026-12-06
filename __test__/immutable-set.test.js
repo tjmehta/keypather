@@ -1,17 +1,17 @@
 /* eslint-env jest */
-var debug = require('debug')('keypather:set.test')
-var exists = require('101/exists')
-var deepEqual = require('fast-deep-equal')
-var deepFreeze = require('deep-freeze-strict')
+const debug = require('debug')('keypather:set.test')
+const exists = require('101/exists')
+const deepEqual = require('fast-deep-equal')
+const deepFreeze = require('deep-freeze-strict')
 
-var set = require('../set')
-var immutableSet = require('../immutable-set')
+const set = require('../set')
+const immutableSet = require('../immutable-set')
 
-var old = { old: 'old' }
-var val = {}
+const old = { old: 'old' }
+const val = {}
 
 function testFunction (fn, args, expectedResult, only) {
-  var testFn = only ? test.only : test
+  const testFn = only ? test.only : test
   if (expectedResult instanceof Error || expectedResult instanceof RegExp) {
     testFn('should error: ' + fn.name + '("' + args[1] + '")', function () {
       expect(function () {
@@ -20,16 +20,16 @@ function testFunction (fn, args, expectedResult, only) {
     })
   } else {
     testFn('should ' + fn.name + '("' + args[1] + '")', function () {
-      var objUnchanged = deepEqual(args[0], expectedResult)
-      var result = fn.apply(null, args)
+      const objUnchanged = deepEqual(args[0], expectedResult)
+      const result = fn.apply(null, args)
       if (!objUnchanged) set.apply(null, args)
-      var object = args[0]
+      const object = args[0]
       debug({
-        object: object,
+        object,
         keypath: args[1],
-        result: result,
-        expectedResult: expectedResult,
-        objUnchanged: objUnchanged
+        result,
+        expectedResult,
+        objUnchanged
       })
       expect(val).toEqual({}) // safety check, since val is static
       // should not be the original object
@@ -68,7 +68,7 @@ describe('immutable-set', function () {
         testFunction(immutableSet, [{ foo: old }, "['foo']", val], { foo: val })
         testFunction(immutableSet, [{ foo: old }, "['foo']", val], { foo: val })
         testFunction(immutableSet, [[], '[0]', val], [val])
-        testFunction(immutableSet, [{}, '[0]', val], { '0': val })
+        testFunction(immutableSet, [{}, '[0]', val], { 0: val })
         testFunction(immutableSet, [{ foo: { bar: old } }, "['foo']['bar']", val], { foo: { bar: val } })
         testFunction(immutableSet, [{ foo: { bar: { qux: old } } }, "['foo']['bar']['qux']", val], { foo: { bar: { qux: val } } })
         testFunction(immutableSet, [{ foo: { 'dot.key': { qux: old } } }, "['foo']['dot.key']['qux']", val], { foo: { 'dot.key': { qux: val } } })
@@ -168,10 +168,10 @@ describe('immutable-set', function () {
 })
 
 function expectNoSharedChildren (obj1, obj2, endVal) {
-  var keys = dedupe(Object.keys(obj1).concat(obj2))
+  const keys = dedupe(Object.keys(obj1).concat(obj2))
   keys.forEach(function (key) {
-    var val1 = obj1[key]
-    var val2 = obj2[key]
+    const val1 = obj1[key]
+    const val2 = obj2[key]
     if (!exists(val1) || val1 === endVal) return
     if (typeof val1 === 'object') {
       expect(val1).not.toBe(val2)
