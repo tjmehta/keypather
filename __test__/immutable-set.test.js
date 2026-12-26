@@ -1,6 +1,6 @@
 /* eslint-env jest */
 const debug = require('debug')('keypather:set.test')
-const exists = require('101/exists')
+const exists = require('../lib/exists')
 const deepEqual = require('fast-deep-equal')
 const deepFreeze = require('deep-freeze-strict')
 
