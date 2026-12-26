@@ -6,7 +6,6 @@
 // built-in the call changed, and then asserts that nothing changed.
 var del = require('../del')
 var expand = require('../expand')
-var get = require('../get')
 var immutableDel = require('../immutable-del')
 var immutableSet = require('../immutable-set')
 var set = require('../set')
@@ -188,11 +187,5 @@ describe('security advisory proofs of concept', function () {
     ])
     expect(result.changed).toEqual([])
     expect(result.errors.length).toBe(3)
-  })
-
-  test('get() does not return the Function constructor', function () {
-    expect(get({}, 'constructor.constructor')).toBeUndefined()
-    expect(get({}, 'toString.constructor')).toBeUndefined()
-    expect(get({}, '__proto__')).toBeUndefined()
   })
 })

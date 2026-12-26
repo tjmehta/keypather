@@ -9,7 +9,7 @@ var keypathIn = require('../in')
 var set = require('../set')
 
 var hasOwn = Object.prototype.hasOwnProperty
-var unsafeKeyRE = /Unsafe key '(__proto__|constructor|prototype)'.*prototype keys are not allowed/
+var unsafeKeyRE = /Unsafe key '(__proto__|constructor|prototype)'/
 var inheritedRE = /Unsafe key .*cannot traverse inherited property/
 
 function expectNotPolluted () {
@@ -25,6 +25,16 @@ afterEach(function () {
   delete Object.prototype.hasOwnProperty.kpPolluted
   delete Object.prototype.toString.kpPolluted
 })
+
+class User {
+  constructor () {
+    this._profile = { name: 'a' }
+  }
+
+  get profile () {
+    return this._profile
+  }
+}
 
 describe('prototype pollution', function () {
   describe('set', function () {
@@ -86,6 +96,79 @@ describe('prototype pollution', function () {
       var dict = Object.create(null)
       expect(set(dict, 'foo.bar', 1)).toBe(1)
       expect(dict.foo.bar).toBe(1)
+    })
+
+    test('should set own keys named constructor and prototype', function () {
+      var obj = { constructor: { name: 'a' }, prototype: { stage: 'alpha' } }
+      set(obj, 'constructor.name', 'b')
+      set(obj, 'prototype.stage', 'beta')
+      expect(obj).toEqual({ constructor: { name: 'b' }, prototype: { stage: 'beta' } })
+      obj = {}
+      set(obj, 'constructor', 'c')
+      expect(hasOwn.call(obj, 'constructor')).toBe(true)
+      expect(obj.constructor).toBe('c')
+    })
+
+    test('should set and del through a class getter', function () {
+      var user = new User()
+      expect(set(user, 'profile.name', 'b')).toBe('b')
+      expect(user._profile).toEqual({ name: 'b' })
+      expect(del(user, 'profile.name')).toBe(true)
+      expect(user._profile).toEqual({})
+    })
+
+    test('should error and not change an object inherited from defaults or a class', function () {
+      var defaults = { config: { a: 1 } }
+      function Klass () {}
+      Klass.prototype.config = { a: 1 }
+      ;[Object.create(defaults), new Klass()].forEach(function (obj) {
+        expect(function () { set(obj, 'config.a', 2) }).toThrow(inheritedRE)
+        expect(function () { del(obj, 'config.a') }).toThrow(inheritedRE)
+        expect(obj.config).toEqual({ a: 1 })
+      })
+    })
+
+    test('should error for a class reached by the keypath: set(obj, "Klass.prototype.foo")', function () {
+      function Klass () {}
+      expect(function () {
+        set({ Klass: Klass }, 'Klass.prototype.foo', 1)
+      }).toThrow(unsafeKeyRE)
+      expect(new Klass().foo).toBeUndefined()
+    })
+
+    test('should error for a primitive that becomes an object: set({ foo: 1 }, "foo.toString.kpPolluted")', function () {
+      expect(function () {
+        set({ foo: 1 }, 'foo.toString.kpPolluted', true)
+      }).toThrow(inheritedRE)
+      expect(hasOwn.call(Object.prototype.toString, 'kpPolluted')).toBe(false)
+    })
+  })
+
+  describe('allowPrototypeKeys', function () {
+    var opts = { allowPrototypeKeys: true }
+
+    test('should let set and del change a class prototype', function () {
+      function Klass () {}
+      set(Klass, 'prototype.foo', 1, opts)
+      expect(new Klass().foo).toBe(1)
+      del(Klass, 'prototype.foo', opts)
+      expect(new Klass().foo).toBeUndefined()
+    })
+
+    test('should let set and del change an inherited object', function () {
+      var defaults = { config: { a: 1 } }
+      var obj = Object.create(defaults)
+      set(obj, 'config.a', 2, opts)
+      expect(defaults.config).toEqual({ a: 2 })
+      del(obj, 'config.a', opts)
+      expect(defaults.config).toEqual({})
+    })
+
+    test('should let set change the prototype of an object', function () {
+      var obj = {}
+      set(obj, '__proto__', { inherited: 1 }, opts)
+      expect(obj.inherited).toBe(1)
+      expect(hasOwn.call(obj, 'inherited')).toBe(false)
     })
   })
 
@@ -178,79 +261,16 @@ describe('prototype pollution', function () {
   })
 
   describe('get, has and in', function () {
-    // read operations treat prototype keys as missing instead of throwing
-    var keypaths = [
-      '__proto__',
-      'constructor',
-      'constructor.constructor',
-      'constructor.prototype',
-      '["__proto__"]',
-      '["constructor"]["constructor"]',
-      'foo.prototype',
-      'foo.__proto__.hasOwnProperty',
-      'toString.constructor'
-    ]
-    keypaths.forEach(function (keypath) {
-      test('should treat as missing: get, has and in ' + keypath, function () {
-        expect(get({ foo: {} }, keypath)).toBeUndefined()
-        expect(has({ foo: {} }, keypath)).toBe(false)
-        expect(keypathIn({ foo: {} }, keypath)).toBe(false)
-      })
-    })
-
-    test('should treat own keys with these names as missing too', function () {
-      var obj = JSON.parse('{ "__proto__": { "a": 1 }, "constructor": { "name": "x" } }')
-      expect(get(obj, '__proto__.a')).toBeUndefined()
-      expect(get(obj, 'constructor.name')).toBeUndefined()
-      expect(has(obj, 'constructor')).toBe(false)
-      expect(keypathIn(obj, 'constructor')).toBe(false)
-      function Klass () {}
-      expect(get(Klass, 'prototype')).toBeUndefined()
-    })
-
-    test('should behave like a missing key with force: false', function () {
-      expect(function () {
-        get({}, 'constructor.name', { force: false })
-      }).toThrow(/Cannot read property 'name' of undefined/)
-      expect(function () {
-        get({}, 'missing.name', { force: false })
-      }).toThrow(/Cannot read property 'name' of undefined/)
-    })
-
-    describe('with a null or undefined parent', function () {
-      // the blocked key must behave exactly like an ordinary missing key
-      var shapes = [
-        { ctx: undefined, keypath: 'KEY' },
-        { ctx: {}, keypath: 'nope.KEY' },
-        { ctx: { a: null }, keypath: 'a.KEY' },
-        { ctx: {}, keypath: '["nope"]["KEY"]' }
-      ]
-      var ops = { get: get, has: has, in: keypathIn }
-      function run (fn) {
-        try {
-          return { result: fn() }
-        } catch (err) {
-          return { errorClass: err.constructor, message: err.message }
-        }
-      }
-      ;['__proto__', 'constructor', 'prototype'].forEach(function (key) {
-        shapes.forEach(function (shape) {
-          var keypath = shape.keypath.replace('KEY', key)
-          var ordinaryKeypath = shape.keypath.replace('KEY', 'zzz')
-          Object.keys(ops).forEach(function (name) {
-            var op = ops[name];
-            [true, false].forEach(function (force) {
-              test(name + '(' + JSON.stringify(shape.ctx) + ', ' + keypath + ') force: ' + force + ' should match an ordinary missing key', function () {
-                var blocked = run(function () { return op(shape.ctx, keypath, { force: force }) })
-                var ordinary = run(function () { return op(shape.ctx, ordinaryKeypath, { force: force }) })
-                if (ordinary.message) ordinary.message = ordinary.message.split('zzz').join(key)
-                if (!force) expect(blocked.errorClass).toBeDefined()
-                expect(blocked).toEqual(ordinary)
-              })
-            })
-          })
-        })
-      })
+    // reads cannot change a prototype, so they are not restricted
+    test('should read constructor, prototype and __proto__ like any other key', function () {
+      var obj = { constructor: { name: 'x' }, prototype: { stage: 'beta' } }
+      expect(get(obj, 'constructor.name')).toBe('x')
+      expect(get(obj, 'prototype.stage')).toBe('beta')
+      expect(has(obj, 'prototype')).toBe(true)
+      expect(get({}, 'constructor')).toBe(Object)
+      expect(get({}, '__proto__')).toBe(Object.prototype)
+      expect(has({}, 'constructor')).toBe(false)
+      expect(keypathIn({}, 'constructor')).toBe(true)
     })
 
     test('should still read other inherited properties', function () {

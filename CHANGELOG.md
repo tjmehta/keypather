@@ -1,9 +1,11 @@
 # Changelog
 
-## 3.1.1
-- security: fix prototype pollution (GHSA-jcmq-gm6w-m388). set, del, expand, immutable-set and immutable-del now throw for keypaths containing `__proto__`, `constructor` or `prototype` keys
-- security: set and del no longer traverse inherited properties (eg. `set({}, 'hasOwnProperty.foo', val)` now throws). This includes intermediate values that come from a class prototype getter or from `Object.create(defaults)`: `set` and `del` through them now throw `cannot traverse inherited property` instead of mutating the shared object
-- security: get, has and in treat `__proto__`, `constructor` and `prototype` keys as missing (get returns undefined, has and in return false), so they no longer return shared prototypes or the Function constructor
+## 3.2.0
+- security: fix prototype pollution (GHSA-jcmq-gm6w-m388) in `set`, `del` and `expand`. These writes now throw (the first two also in `immutable-set` and `immutable-del`):
+  - a `__proto__` key
+  - a `prototype` key on a function, eg. `set(MyClass, 'prototype.foo', val)`
+  - a keypath that goes through an inherited value, eg. `set({}, 'constructor.prototype.foo', val)` or `set(Object.create(defaults), 'config.foo', val)`. Inherited getters still work
+- feature: `allowPrototypeKeys` option turns these checks off. Never use it with keypaths from untrusted input
 - security: removed the `101` dependency (its four helpers are inlined). `101@1.x` depends on keypather 1.x, so installing keypather pulled in a vulnerable keypather 1.10.2
 
 ## 3.1.0
