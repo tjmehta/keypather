@@ -1,5 +1,5 @@
 /* eslint-env jest */
-var del = require('../../del')
+const del = require('../../del')
 
 describe('legacy tests: del', function () {
   describe("del(obj, 'foo.bar')", delTest('foo.bar'))
@@ -14,7 +14,7 @@ describe('legacy tests: del', function () {
 })
 
 function delTest (keypath, missing, nestedMissing) {
-  var obj
+  let obj
   return function () {
     beforeEach(function () {
       obj = {

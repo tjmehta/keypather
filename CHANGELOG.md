@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.2.0
+- security: fix prototype pollution (GHSA-jcmq-gm6w-m388) in `set`, `del` and `expand`. These writes now throw (the first two also in `immutable-set` and `immutable-del`):
+  - a `__proto__` key
+  - a `prototype` key on a function, eg. `set(MyClass, 'prototype.foo', val)`
+  - a keypath that goes through an inherited value, eg. `set({}, 'constructor.prototype.foo', val)` or `set(Object.create(defaults), 'config.foo', val)`. Inherited getters still work
+- feature: `allowPrototypeKeys` option turns these checks off. Never use it with keypaths from untrusted input
+- security: removed the `101` dependency (its four helpers are inlined). `101@1.x` depends on keypather 1.x, so installing keypather pulled in a vulnerable keypather 1.10.2
+
 ## 3.1.0
 - feature: added immutable-set
 - feature: should immutable-del

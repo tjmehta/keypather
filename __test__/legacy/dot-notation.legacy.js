@@ -1,8 +1,8 @@
 /* eslint-env jest */
-var get = require('../../get')
+const get = require('../../get')
 
 describe('legacy tests: dot notation', function () {
-  var obj
+  let obj
   describe("get(obj, 'foo')", function () {
     beforeEach(function () {
       obj = {

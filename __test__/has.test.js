@@ -1,8 +1,8 @@
 /* eslint-env jest */
-var keypathHas = require('../has')
+const keypathHas = require('../has')
 
 function testFunction (fn, args, expectedVal, only) {
-  var testFn = only ? test.only : test
+  const testFn = only ? test.only : test
   if (expectedVal instanceof Error || expectedVal instanceof RegExp) {
     testFn('should error: ' + fn.name + '("' + args[1] + '")', function () {
       expect(function () {
@@ -20,7 +20,7 @@ testFunction.only = function (fn, args, expectedVal) {
   testFunction(fn, args, expectedVal, true)
 }
 
-var val = {}
+const val = {}
 
 describe('keypathHas', function () {
   describe('path exists', function () {
@@ -100,14 +100,14 @@ describe('keypathHas', function () {
       describe('dot notation', function () {
         testFunction(keypathHas, [{ }, 'foo', { force: false }], false)
         testFunction(keypathHas, [{ }, 'foo.bar.qux', { force: false }], /'bar' of undefined.*at keypath 'foo' of 'foo.bar/)
-        testFunction(keypathHas, [{ foo: {} }, 'foo.bar.qux', { force: false }], /'hasOwnProperty' of undefined.*at keypath 'foo.bar' of 'foo.bar.qux/)
+        testFunction(keypathHas, [{ foo: {} }, 'foo.bar.qux', { force: false }], /(?:'hasOwnProperty' of undefined|of undefined \(reading 'hasOwnProperty'\)).*at keypath 'foo.bar' of 'foo.bar.qux/)
         testFunction(keypathHas, [{ foo: { bar: Object.create({ qux: val }) } }, 'foo.bar.qux', { force: false }], false)
       })
 
       describe('bracket notation', function () {
         testFunction(keypathHas, [{ }, '["foo"]', { force: false }], false)
-        testFunction(keypathHas, [{ }, '["foo"]["bar"]', { force: false }], /'hasOwnProperty' of undefined.*at keypath '\["foo"\]' of '\["foo"\]\["bar"\]/)
-        testFunction(keypathHas, [{ foo: {} }, '["foo"]["bar"]["qux"]', { force: false }], /'hasOwnProperty' of undefined.*at keypath '\["foo"\]\["bar"\]' of '\["foo"\]\["bar"\]\["qux"\]/)
+        testFunction(keypathHas, [{ }, '["foo"]["bar"]', { force: false }], /(?:'hasOwnProperty' of undefined|of undefined \(reading 'hasOwnProperty'\)).*at keypath '\["foo"\]' of '\["foo"\]\["bar"\]/)
+        testFunction(keypathHas, [{ foo: {} }, '["foo"]["bar"]["qux"]', { force: false }], /(?:'hasOwnProperty' of undefined|of undefined \(reading 'hasOwnProperty'\)).*at keypath '\["foo"\]\["bar"\]' of '\["foo"\]\["bar"\]\["qux"\]/)
         testFunction(keypathHas, [{ foo: { bar: Object.create({ qux: val }) } }, '["foo"]["bar"]["qux"]', { force: false }], false)
       })
     })
@@ -121,7 +121,7 @@ describe('keypathHas', function () {
       testFunction(keypathHas, [{ }, 'foo...bar'], /4.*invalid dot key/)
     })
 
-    var noHasOwn = {}
+    const noHasOwn = {}
     Object.defineProperty(noHasOwn, 'hasOwnProperty', {
       value: null
     })

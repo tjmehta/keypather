@@ -1,12 +1,12 @@
 /* eslint-env jest */
-var debug = require('debug')('keypather:set.test')
-var set = require('../set')
+const debug = require('debug')('keypather:set.test')
+const set = require('../set')
 
-var old = {}
-var val = {}
+const old = {}
+const val = {}
 
 function testFunction (fn, args, expected, only) {
-  var testFn = only ? test.only : test
+  const testFn = only ? test.only : test
   if (expected instanceof Error || expected instanceof RegExp) {
     testFn('should error: ' + fn.name + '("' + args[1] + '")', function () {
       expect(function () {
@@ -15,12 +15,12 @@ function testFunction (fn, args, expected, only) {
     })
   } else {
     testFn('should ' + fn.name + '("' + args[1] + '")', function () {
-      var result = fn.apply(null, args)
-      var opts = args[3] || {}
-      var expectedResult = opts.overwritePrimitives === false ? undefined : args[2]
+      const result = fn.apply(null, args)
+      const opts = args[3] || {}
+      const expectedResult = opts.overwritePrimitives === false ? undefined : args[2]
       debug({
-        result: result,
-        expectedResult: expectedResult,
+        result,
+        expectedResult,
         object: args[0],
         expectedObject: expected
       })
@@ -48,9 +48,9 @@ describe('set', function () {
       describe('single quote', function () {
         testFunction(set, [{ foo: old }, "['foo']", val], { foo: val })
         testFunction(set, [[], '[0]', val], [val])
-        testFunction(set, [{}, '[0]', val], { '0': val })
-        testFunction(set, [[], 'foo', val], Object.assign([], {foo: val}))
-        testFunction(set, [{}, 'foo', val], { 'foo': val })
+        testFunction(set, [{}, '[0]', val], { 0: val })
+        testFunction(set, [[], 'foo', val], Object.assign([], { foo: val }))
+        testFunction(set, [{}, 'foo', val], { foo: val })
         testFunction(set, [{ foo: { bar: old } }, "['foo']['bar']", val], { foo: { bar: val } })
         testFunction(set, [{ foo: { bar: { qux: old } } }, "['foo']['bar']['qux']", val], { foo: { bar: { qux: val } } })
         testFunction(set, [{ foo: { 'dot.key': { qux: old } } }, "['foo']['dot.key']['qux']", val], { foo: { 'dot.key': { qux: val } } })
@@ -92,17 +92,17 @@ describe('set', function () {
 
     describe('overwrite', () => {
       testFunction(set, [{ foo: 1 }, 'foo.bar', val], { foo: { bar: val } })
-      testFunction(set, [{ foo: 1 }, 'foo.qux', val, {overwritePrimitives: false}], { foo: 1 })
+      testFunction(set, [{ foo: 1 }, 'foo.qux', val, { overwritePrimitives: false }], { foo: 1 })
       testFunction(set, [{ foo: 1 }, 'foo[0]', val], { foo: [val] })
-      testFunction(set, [{ foo: 1 }, 'foo[0]', val, {overwritePrimitives: false}], { foo: 1 })
-      testFunction(set, [{ foo: 'str' }, 'foo.bar', val, {overwritePrimitives: false}], { foo: 'str' })
+      testFunction(set, [{ foo: 1 }, 'foo[0]', val, { overwritePrimitives: false }], { foo: 1 })
+      testFunction(set, [{ foo: 'str' }, 'foo.bar', val, { overwritePrimitives: false }], { foo: 'str' })
     })
 
     describe('silent', () => {
-      var opts1 = {silent: true}
-      var opts2 = {overwritePrimitives: false, silent: true}
+      const opts1 = { silent: true }
+      const opts2 = { overwritePrimitives: false, silent: true }
       testFunction(set, [{ foo: [] }, 'foo.qux', val, opts1], { foo: Object.assign([], { qux: val }) })
-      testFunction(set, [{ foo: {} }, 'foo[0]', val, opts1], { foo: {'0': val} })
+      testFunction(set, [{ foo: {} }, 'foo[0]', val, opts1], { foo: { 0: val } })
       testFunction(set, [{ foo: 1 }, 'foo.qux', val, opts2], { foo: 1 })
       testFunction(set, [{ foo: 1 }, 'foo[0]', val, opts2], { foo: 1 })
     })
@@ -115,7 +115,7 @@ describe('set', function () {
         testFunction(set, [{}, 'foo.bar', val], { foo: { bar: val } })
         testFunction(set, [{ foo: {} }, 'foo.bar.qux', val], { foo: { bar: { qux: val } } })
         testFunction(set, [{}, 'foo[0]', val], { foo: [val] })
-        testFunction(set, [{foo: {}}, 'foo[0]', val], { foo: { '0': val } })
+        testFunction(set, [{ foo: {} }, 'foo[0]', val], { foo: { 0: val } })
       })
 
       describe('bracket notation', function () {

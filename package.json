@@ -1,6 +1,6 @@
 {
   "name": "keypather",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Get or set a deep value using a keypath string. Supports bracket and dot notation",
   "main": "index.js",
   "scripts": {
@@ -10,7 +10,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/tjmehta/value-for-keypath.git"
+    "url": "git+https://github.com/tjmehta/keypather.git"
   },
   "keywords": [
     "keypath",
@@ -36,11 +36,10 @@
   "author": "Tejesh Mehta",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/tjmehta/value-for-keypath/issues"
+    "url": "https://github.com/tjmehta/keypather/issues"
   },
-  "homepage": "https://github.com/tjmehta/value-for-keypath",
+  "homepage": "https://github.com/tjmehta/keypather#readme",
   "dependencies": {
-    "101": "^1.6.2",
     "debug": "^3.1.0",
     "escape-string-regexp": "^1.0.5",
     "shallow-clone": "^3.0.0",
@@ -48,8 +47,13 @@
   },
   "devDependencies": {
     "deep-freeze-strict": "^1.1.1",
-    "fast-deep-equal": "^3.0.0",
-    "jest": "^21.2.1",
-    "standard": "^12.0.1"
+    "fast-deep-equal": "^3.1.3",
+    "jest": "^30.5.2",
+    "standard": "^17.1.2"
+  },
+  "jest": {
+    "roots": [
+      "<rootDir>/__test__"
+    ]
   }
 }

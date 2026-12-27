@@ -1,8 +1,8 @@
 /* eslint-env jest */
-var get = require('../get')
+const get = require('../get')
 
 function testFunction (fn, args, expectedVal, only) {
-  var testFn = only ? test.only : test
+  const testFn = only ? test.only : test
   if (expectedVal instanceof Error || expectedVal instanceof RegExp) {
     testFn('should error: ' + fn.name + '("' + args[1] + '")', function () {
       expect(function () {
@@ -20,7 +20,7 @@ testFunction.only = function (fn, args, expectedVal) {
   testFunction(fn, args, expectedVal, true)
 }
 
-var val = {}
+const val = {}
 
 describe('get', function () {
   describe('path exists', function () {
