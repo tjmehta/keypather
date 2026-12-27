@@ -40,7 +40,7 @@ module.exports = function flatten (obj, opts) {
       : key
 
     // check if value is flattenable
-    if (Array.isArray(val) || isObject(val)) {
+    if ((Array.isArray(val) || isObject(val)) && Object.keys(val).length > 0) {
       // value is flattenable, continue flattenning
       flatten(val, {
         delimeter: opts.delimeter,
@@ -48,7 +48,7 @@ module.exports = function flatten (obj, opts) {
         dest: flat
       })
     } else {
-      // value is not flattenable, set flat key
+      // value is not flattenable (or is empty), set flat key
       flat[keypath] = val
     }
 
