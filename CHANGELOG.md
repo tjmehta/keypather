@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- fix: `flatten` keeps empty arrays and objects, and values with no keys of their own such as dates, eg. `flatten({ foo: [], bar: {} })` returns `{ foo: [], bar: {} }` instead of `{}` ([#41](https://github.com/tjmehta/keypather/issues/41))
+
 ## 3.2.0
 - security: fix prototype pollution (GHSA-jcmq-gm6w-m388) in `set`, `del` and `expand`. These writes now throw (the first two also in `immutable-set` and `immutable-del`):
   - a `__proto__` key
