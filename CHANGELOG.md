@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.2.1
 - fix: `flatten` keeps empty arrays and objects, and values with no keys of their own such as dates, eg. `flatten({ foo: [], bar: {} })` returns `{ foo: [], bar: {} }` instead of `{}` ([#41](https://github.com/tjmehta/keypather/issues/41))
 
 ## 3.2.0
