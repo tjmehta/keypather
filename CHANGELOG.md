@@ -2,6 +2,7 @@
 
 ## 3.2.1
 - fix: `flatten` keeps empty arrays and objects, and values with no keys of their own such as dates, eg. `flatten({ foo: [], bar: {} })` returns `{ foo: [], bar: {} }` instead of `{}` ([#41](https://github.com/tjmehta/keypather/issues/41))
+- fix: `flatten` keeps an own `__proto__` key, eg. from `JSON.parse('{"__proto__":null}')`, as a key. Before, it was dropped or changed the prototype of the returned object
 
 ## 3.2.0
 - security: fix prototype pollution (GHSA-jcmq-gm6w-m388) in `set`, `del` and `expand`. These writes now throw (the first two also in `immutable-set` and `immutable-del`):

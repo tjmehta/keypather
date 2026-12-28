@@ -49,10 +49,24 @@ module.exports = function flatten (obj, opts) {
       })
     } else {
       // value is not flattenable (or is empty), set flat key
-      flat[keypath] = val
+      setFlatKey(flat, keypath, val)
     }
 
     // return flattenned object
     return flat
   }, opts.dest)
+}
+
+function setFlatKey (flat, keypath, val) {
+  if (keypath === '__proto__') {
+    // plain assignment would change the prototype of flat instead of adding a key
+    Object.defineProperty(flat, keypath, {
+      value: val,
+      writable: true,
+      enumerable: true,
+      configurable: true
+    })
+  } else {
+    flat[keypath] = val
+  }
 }
