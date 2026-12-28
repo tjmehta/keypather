@@ -58,10 +58,34 @@ describe('prototype pollution', function () {
       })
     })
 
-    test('should error: set(Object, "prototype.kpPolluted")', function () {
-      expect(function () {
-        set(Object, 'prototype.kpPolluted', true)
-      }).toThrow(unsafeKeyRE)
+    test('should change the prototype of a class passed in: set(Klass, "prototype.foo")', function () {
+      function Klass () {}
+      expect(set(Klass, 'prototype.foo', 1)).toBe(1)
+      expect(set(Klass, '["prototype"].bar.qux', 2)).toBe(2)
+      expect(new Klass().foo).toBe(1)
+      expect(new Klass().bar).toEqual({ qux: 2 })
+      expect(del(Klass, 'prototype.foo')).toBe(true)
+      expect(new Klass().foo).toBeUndefined()
+      var proto = { korge: 3 }
+      set(Klass, 'prototype', proto)
+      expect(Klass.prototype).toBe(proto)
+    })
+
+    test('should error past the prototype of a class passed in', function () {
+      class Base {}
+      class Klass extends Base {}
+      ;[
+        'prototype.__proto__.kpPolluted',
+        'prototype.constructor.prototype.kpPolluted',
+        'prototype.toString.kpPolluted',
+        '__proto__.prototype.kpPolluted',
+        'constructor.prototype.kpPolluted'
+      ].forEach(function (keypath) {
+        expect(function () { set(Klass, keypath, true) }).toThrow(/^Unsafe key /)
+        expect(function () { del(Klass, keypath) }).toThrow(/^Unsafe key /)
+      })
+      expect(new Base().kpPolluted).toBeUndefined()
+      expect(new Klass().kpPolluted).toBeUndefined()
       expectNotPolluted()
     })
 
@@ -117,15 +141,32 @@ describe('prototype pollution', function () {
       expect(user._profile).toEqual({})
     })
 
-    test('should error and not change an object inherited from defaults or a class', function () {
-      var defaults = { config: { a: 1 } }
+    test('should set and del through an object inherited from defaults or a class', function () {
       function Klass () {}
       Klass.prototype.config = { a: 1 }
-      ;[Object.create(defaults), new Klass()].forEach(function (obj) {
-        expect(function () { set(obj, 'config.a', 2) }).toThrow(inheritedRE)
-        expect(function () { del(obj, 'config.a') }).toThrow(inheritedRE)
-        expect(obj.config).toEqual({ a: 1 })
+      ;[Object.create({ config: { a: 1 } }), new Klass()].forEach(function (obj) {
+        set(obj, 'config.a', 2)
+        expect(obj.config).toEqual({ a: 2 })
+        expect(hasOwn.call(obj, 'config')).toBe(false)
+        del(obj, 'config.a')
+        expect(obj.config).toEqual({})
       })
+    })
+
+    test('should error for an inherited function or prototype', function () {
+      function Klass () {}
+      function Parent () {}
+      Klass.prototype.parent = Parent.prototype
+      expect(function () { set(new Klass(), 'parent.foo', 1) }).toThrow(inheritedRE)
+      expect(function () { del(new Klass(), 'parent.constructor') }).toThrow(inheritedRE)
+      expect(function () { set(Object.create({ p: Object.prototype }), 'p.kpPolluted', 1) }).toThrow(inheritedRE)
+      expect(new Parent().foo).toBeUndefined()
+      expectNotPolluted()
+      Klass.prototype.method = function () {}
+      expect(function () { set(new Klass(), 'method.foo', 1) }).toThrow(inheritedRE)
+      expect(function () { set(Object.create(Klass), 'prototype.foo', 1) }).toThrow(inheritedRE)
+      expect(Klass.prototype.method.foo).toBeUndefined()
+      expect(new Klass().foo).toBeUndefined()
     })
 
     test('should error for a class reached by the keypath: set(obj, "Klass.prototype.foo")', function () {

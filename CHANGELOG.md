@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.2.2
+- fix: 3.2.0 threw on some writes that are not prototype pollution. These work again, as in 3.1.0:
+  - changing the prototype of a class you pass in, eg. `set(MyClass, 'prototype.foo', val)`
+  - writing or deleting through an inherited object, eg. `set(Object.create(defaults), 'config.foo', val)`. This changes `defaults`
+- a `__proto__` key, a class reached by the keypath (`set({ MyClass }, 'MyClass.prototype.foo', val)`) and a keypath that goes through an inherited function (`constructor.prototype.foo`) or an inherited prototype still throw
+
 ## 3.2.1
 - fix: `flatten` keeps empty arrays and objects, and values with no keys of their own such as dates, eg. `flatten({ foo: [], bar: {} })` returns `{ foo: [], bar: {} }` instead of `{}` ([#41](https://github.com/tjmehta/keypather/issues/41))
 - fix: `flatten` keeps an own `__proto__` key, eg. from `JSON.parse('{"__proto__":null}')`, as a key. Before, it was dropped or changed the prototype of the returned object

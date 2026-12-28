@@ -164,21 +164,24 @@ get({}, "foo['")
 ```
 
 ### Prototype keys
-Writes that would change an object shared with other code throw an error. This applies to `set`, `del` and `expand`:
+`set`, `del` and `expand` throw instead of changing a prototype or built-in that you did not pass in:
 ```js
 set({}, '__proto__.foo', 1)
 // Error: Unsafe key '__proto__' at keypath '' of '__proto__.foo' (prototype keys are not allowed)
 set({}, 'constructor.prototype.foo', 1)
 // Error: Unsafe key 'constructor' at keypath '' of 'constructor.prototype.foo' (cannot traverse inherited property)
+set({ MyClass }, 'MyClass.prototype.foo', 1)
+// Error: Unsafe key 'prototype' at keypath 'MyClass' of 'MyClass.prototype.foo' (prototype keys are not allowed)
+
+// passing the class itself works
 set(MyClass, 'prototype.foo', 1)
-// Error: Unsafe key 'prototype' at keypath '' of 'prototype.foo' (prototype keys are not allowed)
 
-// if you do want to change a prototype, opt in. Never do this with keypaths from untrusted input
-set(MyClass, 'prototype.foo', 1, { allowPrototypeKeys: true })
+// to change any other prototype, opt in. Never do this with keypaths from untrusted input
+set({ MyClass }, 'MyClass.prototype.foo', 1, { allowPrototypeKeys: true })
 ```
-`immutable-set` and `immutable-del` also reject `__proto__`, and `prototype` on a function. Your own keys named `constructor` or `prototype` work as usual, and reads (`get`, `has`, `in`) are not restricted.
+`immutable-set` and `immutable-del` also reject `__proto__`, and `prototype` on a class reached by the keypath. Your own keys named `constructor` or `prototype` work as usual, and reads (`get`, `has`, `in`) are not restricted.
 
-These checks do not make untrusted keypaths safe in general: a keypath can still reach anything on the object you pass, including objects returned by its getters.
+These checks do not make untrusted keypaths safe in general: a keypath can still reach anything on the object you pass, including inherited objects and objects returned by its getters. Do not pass a class with an untrusted keypath.
 
 ## Documentation
 
@@ -221,7 +224,7 @@ keypath. If the non-existant key is a number, its value will be initialized as a
 *     setting a key on a primitive will convert it to an object or array (if key is string or number).
 *     if false, `set` will log a warning when setting keys on primitives.
 *   opts.silent - specifies whether warning logs should be enabled, defaults to false.
-*   opts.allowPrototypeKeys - allow writes that change a prototype or an inherited object, defaults to false.
+*   opts.allowPrototypeKeys - allow writes that change any prototype or an inherited function, defaults to false.
 *     see [Prototype keys](#prototype-keys). Never set this for keypaths from untrusted input.
 * @returns {any} value set at keypath
 
@@ -289,7 +292,7 @@ Deletes value a keypath in obj. Similar to `delete obj.key`.
 * @param {?object} opts - optional, defaults to { force: true }
 *   opts.force - whether non-existant keys in keypath should be created, defaults to true.
 *     if false, `del` will error when reading a key on a non-existant keypath.
-*   opts.allowPrototypeKeys - allow writes that change a prototype or an inherited object, defaults to false.
+*   opts.allowPrototypeKeys - allow writes that change any prototype or an inherited function, defaults to false.
 *     see [Prototype keys](#prototype-keys). Never set this for keypaths from untrusted input.
 * @returns {boolean} true except when the property is non-configurable or in non-strict mode
 
@@ -333,7 +336,7 @@ keypath. If the non-existant key is a number, its value will be initialized as a
 *     if false, `immutable-set` will log a warning when setting keys on primitives.
 *   opts.silent - specifies whether warning logs should be enabled, defaults to false.
 *   opts.shallowClone - provide custom shallowClone, defaults to [shallow-clone](https://npmrepo.com/shallow-clone)
-*   opts.allowPrototypeKeys - allow writes that change a prototype or an inherited object, defaults to false.
+*   opts.allowPrototypeKeys - allow writes that change any prototype or an inherited function, defaults to false.
 *     see [Prototype keys](#prototype-keys). Never set this for keypaths from untrusted input.
 * @returns {any} returns same obj if unmodified, otherwise modified clone of obj
 
@@ -397,7 +400,7 @@ Deletes value a keypath in obj. Similar to `delete obj.key`.
 *   opts.force - whether non-existant keys in keypath should be created, defaults to true.
 *     if false, `del` will error when reading a key on a non-existant keypath.
 *   opts.shallowClone - provide custom shallowClone, defaults to [shallow-clone](https://npmrepo.com/shallow-clone)
-*   opts.allowPrototypeKeys - allow writes that change a prototype or an inherited object, defaults to false.
+*   opts.allowPrototypeKeys - allow writes that change any prototype or an inherited function, defaults to false.
 *     see [Prototype keys](#prototype-keys). Never set this for keypaths from untrusted input.
 * @returns {any} returns same obj if unmodified, otherwise modified clone of obj
 
